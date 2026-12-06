@@ -1,0 +1,43 @@
+name: Deploy approved proAM Labs public website
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - name: Checkout production configuration
+        uses: actions/checkout@v4
+      - name: Assemble approved static public website
+        shell: bash
+        run: |
+          SOURCE_SHA="$(cat production-source-sha.txt)"
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git clone --depth 1 --branch review/alpha-colab-v0-1 https://github.com/jcholman/proam-labs-demos.git /tmp/upstream
+          test "$(git -C /tmp/upstream rev-parse HEAD)" = "$SOURCE_SHA"
+          mkdir -p _site/colab
+          cp /tmp/upstream/showcase/*.html /tmp/upstream/showcase/*.css /tmp/upstream/showcase/*.js _site/
+          cp -R /tmp/upstream/showcase/assets _site/assets
+          cp -R /tmp/upstream/colab/alpha _site/colab/alpha
+          echo proamlabs.org > _site/CNAME
+          git -C /tmp/upstream rev-parse HEAD > _site/source-commit.txt
+          touch _site/.nojekyll
+          printf 'User-agent: *\nAllow: /\n' > _site/robots.txt
+          sed -i 's#href="../colab/alpha/"#href="/colab/alpha/"#g' _site/*.html
+          sed -i 's#="../#="https://jcholman.github.io/proam-labs-demos/#g;s#/proam-labs-demos/showcase/assets/#/assets/#g' _site/*.html
+          sed -i 's#&lt;meta name="robots" content="noindex,follow"&gt;##g' _site/colab/alpha/index.html
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy to Pages
+        uses: actions/deploy-pages@v4
