@@ -21,7 +21,7 @@ jobs:
         run: |
           SOURCE_SHA="$(cat production-source-sha.txt)"
           [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
-          git clone --depth 1 --branch release/public-smoked-glass-journey-v0-1 https://github.com/jcholman/proam-labs-demos.git /tmp/upstream
+          git clone --depth 1 --branch release/public-arena-v0-2-scroll-containment-20261207 https://github.com/jcholman/proam-labs-demos.git /tmp/upstream
           test "$(git -C /tmp/upstream rev-parse HEAD)" = "$SOURCE_SHA"
           mkdir -p _site/colab
           cp /tmp/upstream/showcase/*.html /tmp/upstream/showcase/*.css /tmp/upstream/showcase/*.js _site/
@@ -49,6 +49,12 @@ jobs:
           grep -Fq "const url='./thinking-graph-arena-v0-'" _site/arena.html
           if grep -q 'github.io/proam-labs-demos/thinking-graph-arena-v0-' _site/arena.html; then
             echo 'Unexpected external Arena demo URL'; exit 1
+          fi
+          # Arena v0.2 must contain trace scrolling inside its own panel.
+          grep -Fq 'max-height:400px;overflow:auto' _site/thinking-graph-arena-v0-2/index.html
+          grep -Fq 'trace.scrollTop=' _site/thinking-graph-arena-v0-2/index.html
+          if grep -Fq 'current.scrollIntoView(' _site/thinking-graph-arena-v0-2/index.html; then
+            echo 'Arena v0.2 scroll containment regression'; exit 1
           fi
           # Ensure the existing CoLab navigation remains on the canonical public route.
           test -f _site/colab/alpha/index.html
