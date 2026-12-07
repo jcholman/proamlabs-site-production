@@ -20,7 +20,7 @@ jobs:
         run: |
           SOURCE_SHA="$(cat production-source-sha.txt)"
           [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
-          git clone --depth 1 --branch review/alpha-colab-v0-1 https://github.com/jcholman/proam-labs-demos.git /tmp/upstream
+          git clone --depth 1 --branch release/public-smoked-glass-journey-v0-1 https://github.com/jcholman/proam-labs-demos.git /tmp/upstream
           test "$(git -C /tmp/upstream rev-parse HEAD)" = "$SOURCE_SHA"
           mkdir -p _site/colab
           cp /tmp/upstream/showcase/*.html /tmp/upstream/showcase/*.css /tmp/upstream/showcase/*.js _site/
