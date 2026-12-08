@@ -21,7 +21,7 @@ jobs:
         run: |
           SOURCE_SHA="$(cat production-source-sha.txt)"
           [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
-          git clone --depth 1 --branch release/public-arena-v0-2-scroll-containment-20261207 https://github.com/jcholman/proam-labs-demos.git /tmp/upstream
+          git clone --depth 1 --branch release/public-continuous-listening-v0-1-20261208 https://github.com/jcholman/proam-labs-demos.git /tmp/upstream
           test "$(git -C /tmp/upstream rev-parse HEAD)" = "$SOURCE_SHA"
           mkdir -p _site/colab
           cp /tmp/upstream/showcase/*.html /tmp/upstream/showcase/*.css /tmp/upstream/showcase/*.js _site/
@@ -56,6 +56,14 @@ jobs:
           if grep -Fq 'current.scrollIntoView(' _site/thinking-graph-arena-v0-2/index.html; then
             echo 'Arena v0.2 scroll containment regression'; exit 1
           fi
+          # Continuous Listening v0.1 — syntax and preview-accepted navigation contract.
+          node --check _site/signal-tuner.js
+          grep -Fq 'setListeningMode(true)' _site/signal-tuner.js
+          grep -Fq 'setListeningMode(false)' _site/signal-tuner.js
+          grep -Fq "link.setAttribute('target', '_blank')" _site/signal-tuner.js
+          grep -Fq 'Listening mode: page links open in a new tab' _site/signal-tuner.js
+          grep -Fq 'signal-tuner.js?v=20261208-continuous-listening-v01' _site/index.html
+          grep -Fq 'Explore Alpha’s CoLab' _site/index.html
           # Ensure the existing CoLab navigation remains on the canonical public route.
           test -f _site/colab/alpha/index.html
           grep -Fq 'href="/colab/alpha/"' _site/index.html
@@ -83,5 +91,8 @@ jobs:
             sleep 3
           done
           echo 'Expected exactly one discoverable Pages artifact'; exit 1
+      - name: Allow Pages artifact metadata to settle
+        shell: bash
+        run: sleep 20
       - name: Deploy to Pages
         uses: actions/deploy-pages@v4
