@@ -21,7 +21,7 @@ jobs:
         run: |
           SOURCE_SHA="$(cat production-source-sha.txt)"
           [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
-          git clone --depth 1 --branch release/public-continuous-listening-v0-1-20261208 https://github.com/jcholman/proam-labs-demos.git /tmp/upstream
+          git clone --depth 1 --branch release/signal-engagement-v0-2-20261215 https://github.com/jcholman/proam-labs-demos.git /tmp/upstream
           test "$(git -C /tmp/upstream rev-parse HEAD)" = "$SOURCE_SHA"
           mkdir -p _site/colab
           cp /tmp/upstream/showcase/*.html /tmp/upstream/showcase/*.css /tmp/upstream/showcase/*.js _site/
@@ -71,6 +71,33 @@ jobs:
             echo 'Obsolete CoLab domain found in published pages'; exit 1
           fi
           sed -i 's#&lt;meta name="robots" content="noindex,follow"&gt;##g' _site/colab/alpha/index.html
+          # Signal Before Action integrated journey — accepted source and release checks.
+          test -f _site/signal-story.html
+          test -f _site/join-the-moment.html
+          grep -Fq 'color:#132538!important' _site/signal.html
+          grep -Fq 'href="signal-story.html#book"' _site/signal.html
+          grep -Fq 'href="join-the-moment.html#intent"' _site/signal-story.html
+          grep -Fq 'Back to 05 · Signal Before Action' _site/signal-story.html
+          grep -Fq 'Back to 05 · Signal Before Action' _site/join-the-moment.html
+          grep -Fq 'penguinrandomhouse.com/books/163984/' _site/signal-story.html
+          grep -Fq 'id="theme" type="checkbox"' _site/join-the-moment.html
+          grep -Fq 'compose.disabled=!ready;copyReq.disabled=!ready' _site/join-the-moment.html
+          grep -Fq 'mailto:info@proamlabs.org' _site/join-the-moment.html
+          grep -Fq 'linkedin.com/company/proam-labs' _site/join-the-moment.html
+          grep -Fq 'Download my intent' _site/join-the-moment.html
+          grep -Fq 'JTM REQUEST v0.1' _site/join-the-moment.html
+          python - <<'PY'
+          from pathlib import Path
+          import re, subprocess
+          for name in ('signal.html','signal-story.html','join-the-moment.html'):
+              html = (Path('_site') / name).read_text()
+              ids = re.findall(r'\bid="([^"]+)"', html)
+              assert len(ids) == len(set(ids)), name + ': duplicate IDs'
+              for idx, script in enumerate(re.findall(r'<script>(.*?)</script>', html, flags=re.S)):
+                  file = Path('/tmp') / (name + '-' + str(idx) + '.js')
+                  file.write_text(script)
+                  subprocess.run(['node','--check',str(file)],check=True)
+          PY
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact
