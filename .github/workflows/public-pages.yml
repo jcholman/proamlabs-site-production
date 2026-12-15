@@ -21,7 +21,7 @@ jobs:
         run: |
           SOURCE_SHA="$(cat production-source-sha.txt)"
           [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
-          git clone --depth 1 --branch release/signal-engagement-v0-2-20261215 https://github.com/jcholman/proam-labs-demos.git /tmp/upstream
+          git clone --depth 1 --branch release/signal-engagement-purpose-entry-20261215 https://github.com/jcholman/proam-labs-demos.git /tmp/upstream
           test "$(git -C /tmp/upstream rev-parse HEAD)" = "$SOURCE_SHA"
           mkdir -p _site/colab
           cp /tmp/upstream/showcase/*.html /tmp/upstream/showcase/*.css /tmp/upstream/showcase/*.js _site/
@@ -76,7 +76,7 @@ jobs:
           test -f _site/join-the-moment.html
           grep -Fq 'color:#132538!important' _site/signal.html
           grep -Fq 'href="signal-story.html#book"' _site/signal.html
-          grep -Fq 'href="join-the-moment.html#intent"' _site/signal-story.html
+          grep -Fq 'href="join-the-moment.html#purpose"' _site/signal-story.html
           grep -Fq 'Back to 05 · Signal Before Action' _site/signal-story.html
           grep -Fq 'Back to 05 · Signal Before Action' _site/join-the-moment.html
           grep -Fq 'penguinrandomhouse.com/books/163984/' _site/signal-story.html
@@ -85,6 +85,8 @@ jobs:
           grep -Fq 'mailto:info@proamlabs.org' _site/join-the-moment.html
           grep -Fq 'linkedin.com/company/proam-labs' _site/join-the-moment.html
           grep -Fq 'Download my intent' _site/join-the-moment.html
+          grep -Fq 'id="purpose"' _site/join-the-moment.html
+          grep -Fq 'href="#intent">Begin with your purpose' _site/join-the-moment.html
           grep -Fq 'JTM REQUEST v0.1' _site/join-the-moment.html
           python - <<'PY'
           from pathlib import Path
