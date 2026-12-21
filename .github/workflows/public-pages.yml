@@ -21,7 +21,7 @@ jobs:
         run: |
           SOURCE_SHA="$(cat production-source-sha.txt)"
           [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
-          git clone --depth 1 --branch release/your-purpose-genesis-foreword-20261221 https://github.com/jcholman/proam-labs-demos.git /tmp/upstream
+          git clone --depth 1 --branch release/why-typography-20261221-387e770 https://github.com/jcholman/proam-labs-demos.git /tmp/upstream
           test "$(git -C /tmp/upstream rev-parse HEAD)" = "$SOURCE_SHA"
           mkdir -p _site/colab
           cp /tmp/upstream/showcase/*.html /tmp/upstream/showcase/*.css /tmp/upstream/showcase/*.js _site/
@@ -56,6 +56,12 @@ jobs:
           if grep -Fq 'current.scrollIntoView(' _site/thinking-graph-arena-v0-2/index.html; then
             echo 'Arena v0.2 scroll containment regression'; exit 1
           fi
+          # Alpha-accepted Why and shared responsive typography.
+          test -s _site/showcase-typography.css
+          grep -Fq 'id="why-title" class="display-heading"' _site/index.html
+          for page in index arena practice understand signal tune-in genesis signal-story join-the-moment; do
+            grep -Fq 'showcase-typography.css?v=20261221-v1' "_site/$page.html"
+          done
           # Continuous Listening v0.1 — syntax and preview-accepted navigation contract.
           node --check _site/signal-tuner.js
           grep -Fq 'setListeningMode(true)' _site/signal-tuner.js
